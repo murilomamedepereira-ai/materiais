@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lista de Materiais - Cebrace</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: #f4f8fb;
+      margin: 0;
+      padding: 0;
+    }
+
+    header {
+      background-color: #0078d7;
+      color: white;
+      text-align: center;
+      padding: 20px 0;
+      font-size: 1.8em;
+      font-weight: bold;
+      letter-spacing: 1px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+    }
+
+    .search-container {
+      display: flex;
+      justify-content: center;
+      margin: 25px;
+    }
+
+    input[type="text"] {
+      width: 60%;
+      padding: 12px 15px;
+      font-size: 1em;
+      border: 1px solid #0078d7;
+      border-radius: 8px;
+      outline: none;
+      box-shadow: 0 0 6px rgba(0, 120, 215, 0.2);
+      transition: 0.3s;
+    }
+
+    input[type="text"]:focus {
+      box-shadow: 0 0 10px rgba(0, 120, 215, 0.4);
+    }
+
+    .materials-container {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 20px;
+      padding: 0 30px 40px;
+    }
+
+    .card {
+      background-color: white;
+      border-radius: 12px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+      padding: 15px;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 4px 14px rgba(0,0,0,0.15);
+    }
+
+    .categoria {
+      font-weight: bold;
+      color: #0078d7;
+      margin-bottom: 5px;
+    }
+
+    .descricao {
+      font-size: 1em;
+      margin: 5px 0;
+      color: #333;
+    }
+
+    .codigo, .embalagem {
+      font-size: 0.9em;
+      color: #666;
+    }
+  </style>
+</head>
+<body>
+  <header>Lista de Materiais</header>
+
+  <div class="search-container">
+    <input type="text" id="searchBox" placeholder="Buscar material ou código...">
+  </div>
+
+  <div class="materials-container" id="materialsContainer"></div>
+
+  <script>
+    const materials = [
+      { categoria: "CONSUMO", descricao: "AÇÚCAR REFINADO 1KG", codigo: "30027525", embalagem: "KG" },
+      { categoria: "CONSUMO", descricao: "ÁGUA MINERAL C/ GÁS 350ML", codigo: "30014282", embalagem: "FARDINHO 12UN" },
+      { categoria: "CONSUMO", descricao: "COPO DESCARTÁVEL CAFÉ 50ML", codigo: "30023432", embalagem: "CT" },
+      { categoria: "CONSUMO", descricao: "COPO DESCARTÁVEL ÁGUA 180ML", codigo: "30023433", embalagem: "CT" },
+      { categoria: "CONSUMO", descricao: "ESPÁTULA DESCARTÁVEL P/ CAFÉ", codigo: "30005863", embalagem: "MI" },
+      { categoria: "CONSUMO", descricao: "FILTRO DE PAPEL MELITA Nº103", codigo: "30014270", embalagem: "PC" },
+      { categoria: "CONSUMO", descricao: "FILTRO DE PAPEL MELITA Nº4", codigo: "30027642", embalagem: "PC" },
+      { categoria: "CONSUMO", descricao: "PÓ DE CAFÉ PILÃO 500G", codigo: "30027643", embalagem: "PC" },
+      { categoria: "LIMPEZA", descricao: "ÁGUA SANITÁRIA", codigo: "30014041", embalagem: "L" },
+      { categoria: "LIMPEZA", descricao: "ÁLCOOL 70° 1L", codigo: "30063218", embalagem: "UN" },
+      { categoria: "LIMPEZA", descricao: "ÁLCOOL EM GEL 500ML", codigo: "30063046", embalagem: "UN" },
+      { categoria: "LIMPEZA", descricao: "ÁLCOOL EM GEL 750ML REFIL", codigo: "30023667", embalagem: "FR" },
+      { categoria: "LIMPEZA", descricao: "BOMBRIL 8 UNIDADES", codigo: "30014040", embalagem: "PC" },
+      { categoria: "LIMPEZA", descricao: "CERA LÍQUIDA OPTIMUM 500ML", codigo: "30027645", embalagem: "PC" },
+      { categoria: "LIMPEZA", descricao: "DESINFETANTE PINHO SOL", codigo: "30014044", embalagem: "PC" },
+      { categoria: "LIMPEZA", descricao: "DESINFETANTE LAVANDA", codigo: "30005569", embalagem: "PC" },
+      { categoria: "LIMPEZA", descricao: "DETERGENTE LÍQUIDO LIMPOL 500ML", codigo: "30027647", embalagem: "PC" },
+      { categoria: "LIMPEZA", descricao: "LIMPA VIDRO VIDREX", codigo: "30014052", embalagem: "PC" },
+      { categoria: "LIMPEZA", descricao: "LUSTRA MÓVEIS 200ML", codigo: "30027701", embalagem: "PC" },
+      { categoria: "LIMPEZA", descricao: "SABONETE LÍQUIDO ERVA DOCE", codigo: "30028611", embalagem: "FR" },
+      { categoria: "LIMPEZA", descricao: "SABONETE LÍQUIDO OASIS", codigo: "30028612", embalagem: "FR" },
+      { categoria: "LIMPEZA", descricao: "SACO DE LIXO 150L AZUL", codigo: "30078699", embalagem: "PACOTE 100UN" },
+      { categoria: "LIMPEZA", descricao: "PANO DE LIMPEZA ALGODÃO 35X35CM", codigo: "30005562", embalagem: "PC" },
+    ];
+
+    const container = document.getElementById("materialsContainer");
+
+    function displayMaterials(items) {
+      container.innerHTML = "";
+      items.forEach(item => {
+        const card = document.createElement("div");
+        card.classList.add("card");
+        card.innerHTML = `
+          <div class="categoria">${item.categoria}</div>
+          <div class="descricao">${item.descricao}</div>
+          <div class="codigo">Código: ${item.codigo}</div>
+          <div class="embalagem">Embalagem: ${item.embalagem}</div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    displayMaterials(materials);
+
+    document.getElementById("searchBox").addEventListener("input", function(e) {
+      const search = e.target.value.toLowerCase();
+      const filtered = materials.filter(item =>
+        item.descricao.toLowerCase().includes(search) ||
+        item.codigo.includes(search)
+      );
+      displayMaterials(filtered);
+    });
+  </script>
+</body>
+</html>
